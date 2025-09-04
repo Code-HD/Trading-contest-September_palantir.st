@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>트레이딩 분석 플랫폼</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1b;
+            --bg-secondary: #141823;
+            --bg-card: #1a1f2e;
+            --bg-hover: #242937;
+            --border-color: #2a3142;
+            --text-primary: #e4e6eb;
+            --text-secondary: #8892a0;
+            --text-dim: #4a5568;
+            --accent-blue: #0084ff;
+            --accent-cyan: #00d4ff;
+            --accent-green: #00ff88;
+            --accent-red: #ff4757;
+            --accent-yellow: #ffd32c;
+            --gradient-blue: linear-gradient(135deg, #0084ff, #00d4ff);
+            --gradient-green: linear-gradient(135deg, #00ff88, #00d4ff);
+            --gradient-red: linear-gradient(135deg, #ff4757, #ff6b6b);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            width: 32px;
+            height: 32px;
+            background: var(--gradient-blue);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .status-badge {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--accent-green);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        /* Language Selector */
+        .language-selector {
+            position: relative;
+        }
+
+        .language-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .language-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent-blue);
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 4px;
+            display: none;
+            z-index: 1000;
+            min-width: 120px;
+        }
+
+        .language-dropdown.active {
+            display: block;
+        }
+
+        .language-option {
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .language-option:hover {
+            background: var(--bg-hover);
+        }
+
+        .language-option.selected {
+            background: var(--bg-hover);
+            color: var(--accent-blue);
+        }
+
+        /* Container */
+        .container {
+            padding: 24px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Metrics Bar */
+        .metrics-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .metric-card:hover {
+            background: var(--bg-hover);
+            transform: translateY(-1px);
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .metric-change {
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .metric-change.positive {
+            color: var(--accent-green);
+        }
+
+        .metric-change.negative {
+            color: var(--accent-red);
+        }
+
+        /* Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* Progress Section */
+        .progress-section {
+            grid-column: 1 / -1;
+        }
+
+        .progress-stats {
+            display: flex;
+            gap: 24px;
+        }
+
+        .progress-stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .progress-stat-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .progress-stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .progress-bar-container {
+            background: var(--bg-secondary);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--gradient-blue);
+            transition: width 0.3s ease;
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 100px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100px); }
+            100% { transform: translateX(100px); }
+        }
+
+        /* Daily Performance */
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .performance-item {
+            text-align: center;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .performance-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .performance-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Simulation */
+        .simulation-item {
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .simulation-label {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .simulation-value {
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        /* Badges */
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .badge {
+            padding: 8px 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .badge.unlocked {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: rgba(0, 255, 136, 0.3);
+            color: var(--accent-green);
+        }
+
+        /* Control Panel */
+        .control-panel {
+            grid-column: 1 / -1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .input-field {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px 16px;
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            background: var(--bg-hover);
+        }
+
+        .input-field::placeholder {
+            color: var(--text-dim);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0074e0;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--accent-red);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 71, 87, 0.1);
+        }
+
+        /* Info Panel */
+        .info-panel {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            margin-top: 16px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .progress-section {
+                grid-column: 1;
+            }
+
+            .control-panel {
+                grid-column: 1;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .metrics-bar {
+                grid-template-columns: 1fr;
+            }
+
+            .performance-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .badges-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 12px;
+                align-items: flex-start;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">T</div>
+            <h1 class="lang-title">트레이딩 분석 플랫폼</h1>
+            <span class="status-badge lang-status">실시간</span>
+        </div>
+        <div class="header-right">
+            <span style="color: var(--text-secondary); font-size: 13px;" class="lang-competition">9월 챔피언십 • 5일차/23일</span>
+            <div class="language-selector">
+                <button class="language-btn" onclick="toggleLanguage()">
+                    <span id="currentLang">🇰🇷 한국어</span>
+                    <span>▼</span>
+                </button>
+                <div class="language-dropdown" id="langDropdown">
+                    <div class="language-option selected" onclick="setLanguage('ko')">
+                        <span>🇰🇷</span>
+                        <span>한국어</span>
+                    </div>
+                    <div class="language-option" onclick="setLanguage('en')">
+                        <span>🇺🇸</span>
+                        <span>English</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Metrics Bar -->
+        <div class="metrics-bar">
+            <div class="metric-card">
+                <div class="metric-label lang-balance">현재 잔고</div>
+                <div class="metric-value" id="currentBalance">$4,819</div>
+                <div class="metric-change positive">
+                    <span>↑</span>
+                    <span id="balanceChange">+$2,226</span>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label lang-return">총 수익률</div>
+                <div class="metric-value" id="totalReturn">+85.9%</div>
+                <div class="metric-change positive">
+                    <span>↑</span>
+                    <span class="lang-above">목표 페이스 초과</span>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label lang-required">일일 필요 수익률</div>
+                <div class="metric-value" id="dailyRequired">9.5%</div>
+                <div class="metric-change">
+                    <span style="color: var(--text-dim);">→</span>
+                    <span style="color: var(--text-secondary);" class="lang-toreach">목표 달성 필요</span>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label lang-days">남은 거래일</div>
+                <div class="metric-value" id="daysRemaining">18</div>
+                <div class="metric-change">
+                    <span style="color: var(--text-dim);">→</span>
+                    <span style="color: var(--text-secondary);" class="lang-trading">거래일</span>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label lang-achievement">목표 달성률</div>
+                <div class="metric-value" id="achievementRate">8.3%</div>
+                <div class="metric-change">
+                    <span style="color: var(--text-dim);">→</span>
+                    <span style="color: var(--text-secondary);">/ $31,114</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Progress Section -->
+            <div class="card progress-section">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span style="color: var(--accent-cyan);">◆</span>
+                        <span class="lang-progress">목표 진행률</span>
+                    </h2>
+                    <div class="progress-stats">
+                        <div class="progress-stat">
+                            <span class="progress-stat-value">$2,593</span>
+                            <span class="progress-stat-label lang-start">시작</span>
+                        </div>
+                        <div class="progress-stat">
+                            <span class="progress-stat-value" style="color: var(--accent-cyan);">$4,819</span>
+                            <span class="progress-stat-label lang-current">현재</span>
+                        </div>
+                        <div class="progress-stat">
+                            <span class="progress-stat-value">$31,114</span>
+                            <span class="progress-stat-label lang-target">목표</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progressBar" style="width: 8.3%;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary);">
+                        <span>0%</span>
+                        <span id="progressText">8.3%</span>
+                        <span>1,200%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Performance -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span style="color: var(--accent-green);">●</span>
+                        <span class="lang-daily">일일 성과</span>
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="performance-grid">
+                        <div class="performance-item">
+                            <div class="performance-label lang-pstart">시작</div>
+                            <div class="performance-value" id="startBalance">$4,819</div>
+                        </div>
+                        <div class="performance-item">
+                            <div class="performance-label lang-pend">종료</div>
+                            <div class="performance-value" id="endBalance">$4,819</div>
+                        </div>
+                        <div class="performance-item">
+                            <div class="performance-label lang-pl">손익</div>
+                            <div class="performance-value" id="dailyPL" style="color: var(--text-secondary);">$0</div>
+                        </div>
+                    </div>
+                    <div style="text-align: center; margin-top: 16px; padding: 12px; background: var(--bg-secondary); border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: 600;" id="dailyReturn">0.0%</div>
+                        <div style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;" class="lang-dreturn">일일 수익률</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projections -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span style="color: var(--accent-yellow);">▲</span>
+                        <span class="lang-proj">예측</span>
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="simulation-item">
+                        <span class="simulation-label lang-pace">현재 페이스</span>
+                        <span class="simulation-value" id="currentPaceResult">7,891%</span>
+                    </div>
+                    <div class="simulation-item">
+                        <span class="simulation-label lang-preq">필요 일일 수익률</span>
+                        <span class="simulation-value" id="requiredDailyInfo">9.5%</span>
+                    </div>
+                    <div class="simulation-item">
+                        <span class="simulation-label lang-cons">보수적 (5%/일)</span>
+                        <span class="simulation-value">$11,099</span>
+                    </div>
+                    <div class="simulation-item">
+                        <span class="simulation-label lang-real">현실적 (8%/일)</span>
+                        <span class="simulation-value">$18,516</span>
+                    </div>
+                    <div class="simulation-item">
+                        <span class="simulation-label lang-targ">목표 (9.5%/일)</span>
+                        <span class="simulation-value" style="color: var(--accent-cyan);">$31,114</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievements -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span style="color: var(--accent-green);">★</span>
+                        <span class="lang-ach">달성 배지</span>
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="badges-grid" id="badgesContainer">
+                        <div class="badge" data-achievement="first100">
+                            <span>🎯</span>
+                            <span class="lang-b100">100% 수익</span>
+                        </div>
+                        <div class="badge" data-achievement="fiveWinStreak">
+                            <span>🔥</span>
+                            <span class="lang-b5">5연승</span>
+                        </div>
+                        <div class="badge" data-achievement="daily30">
+                            <span>🚀</span>
+                            <span class="lang-b30">일일 30%</span>
+                        </div>
+                        <div class="badge" data-achievement="targetAchieved">
+                            <span>🏆</span>
+                            <span class="lang-btarget">목표 달성</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="control-group">
+                <input type="number" class="input-field" id="endingBalance" placeholder="종료 잔고 입력" step="0.01">
+                <button class="btn btn-primary" onclick="updateDailyPerformance()">
+                    <span>↑</span>
+                    <span class="lang-update">성과 업데이트</span>
+                </button>
+                <button class="btn btn-secondary" onclick="nextDay()">
+                    <span>→</span>
+                    <span class="lang-next">다음 날</span>
+                </button>
+                <button class="btn btn-danger" onclick="resetAll()">
+                    <span>↻</span>
+                    <span class="lang-reset">초기화</span>
+                </button>
+            </div>
+            <div class="info-panel">
+                <div class="info-item">
+                    <span class="info-label lang-cday">현재 거래일</span>
+                    <span class="info-value"><span id="currentDay">5</span> / 23</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label lang-init">초기 자본</span>
+                    <span class="info-value">$2,593</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label lang-goal">목표 금액</span>
+                    <span class="info-value">$31,114 (1,200%)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 상수 정의
+        const INITIAL_BALANCE = 2593.00;
+        const TARGET_BALANCE = 31114.08;
+        const TOTAL_DAYS = 23;
+        
+        // 상태 관리
+        let state = {
+            currentBalance: 4819.00,
+            currentDay: 5,
+            dailyStartBalance: 4819.00,
+            winStreak: 0,
+            currentLanguage: 'ko',
+            badges: {
+                first100: false,
+                fiveWinStreak: false,
+                daily30: false,
+                targetAchieved: false
+            }
+        };
+
+        // 번역
+        const translations = {
+            ko: {
+                'lang-title': '트레이딩 분석 플랫폼',
+                'lang-status': '실시간',
+                'lang-competition': '9월 챔피언십 • 5일차/23일',
+                'lang-balance': '현재 잔고',
+                'lang-return': '총 수익률',
+                'lang-required': '일일 필요 수익률',
+                'lang-days': '남은 거래일',
+                'lang-achievement': '목표 달성률',
+                'lang-above': '목표 페이스 초과',
+                'lang-toreach': '목표 달성 필요',
+                'lang-trading': '거래일',
+                'lang-progress': '목표 진행률',
+                'lang-start': '시작',
+                'lang-current': '현재',
+                'lang-target': '목표',
+                'lang-daily': '일일 성과',
+                'lang-pstart': '시작',
+                'lang-pend': '종료',
+                'lang-pl': '손익',
+                'lang-dreturn': '일일 수익률',
+                'lang-proj': '예측',
+                'lang-pace': '현재 페이스',
+                'lang-preq': '필요 일일 수익률',
+                'lang-cons': '보수적 (5%/일)',
+                'lang-real': '현실적 (8%/일)',
+                'lang-targ': '목표 (9.5%/일)',
+                'lang-ach': '달성 배지',
+                'lang-b100': '100% 수익',
+                'lang-b5': '5연승',
+                'lang-b30': '일일 30%',
+                'lang-btarget': '목표 달성',
+                'lang-update': '성과 업데이트',
+                'lang-next': '다음 날',
+                'lang-reset': '초기화',
+                'lang-cday': '현재 거래일',
+                'lang-init': '초기 자본',
+                'lang-goal': '목표 금액',
+                'placeholder': '종료 잔고 입력',
+                'alert-invalid': '올바른 종료 잔고를 입력해주세요.',
+                'alert-ended': '대회가 종료되었습니다!',
+                'alert-reset': '모든 데이터를 초기화하시겠습니까?'
+            },
+            en: {
+                'lang-title': 'Trading Analytics Platform',
+                'lang-status': 'LIVE',
+                'lang-competition': 'September Championship • Day 5/23',
+                'lang-balance': 'Current Balance',
+                'lang-return': 'Total Return',
+                'lang-required': 'Daily Required',
+                'lang-days': 'Days Remaining',
+                'lang-achievement': 'Target Achievement',
+                'lang-above': 'Above target pace',
+                'lang-toreach': 'To reach target',
+                'lang-trading': 'Trading days',
+                'lang-progress': 'Target Progress',
+                'lang-start': 'Start',
+                'lang-current': 'Current',
+                'lang-target': 'Target',
+                'lang-daily': 'Daily Performance',
+                'lang-pstart': 'Start',
+                'lang-pend': 'End',
+                'lang-pl': 'P&L',
+                'lang-dreturn': 'Daily Return',
+                'lang-proj': 'Projections',
+                'lang-pace': 'Current Pace',
+                'lang-preq': 'Required Daily',
+                'lang-cons': 'Conservative (5%/day)',
+                'lang-real': 'Realistic (8%/day)',
+                'lang-targ': 'Target (9.5%/day)',
+                'lang-ach': 'Achievements',
+                'lang-b100': '100% Return',
+                'lang-b5': '5 Win Streak',
+                'lang-b30': '30% Daily',
+                'lang-btarget': 'Target Achieved',
+                'lang-update': 'Update Performance',
+                'lang-next': 'Next Day',
+                'lang-reset': 'Reset',
+                'lang-cday': 'Current Day',
+                'lang-init': 'Initial Capital',
+                'lang-goal': 'Target Goal',
+                'placeholder': 'Enter ending balance',
+                'alert-invalid': 'Please enter a valid ending balance.',
+                'alert-ended': 'Competition ended!',
+                'alert-reset': 'Reset all data? This cannot be undone.'
+            }
+        };
+
+        // 언어 전환
+        function toggleLanguage() {
+            const dropdown = document.getElementById('langDropdown');
+            dropdown.classList.toggle('active');
+        }
+
+        function setLanguage(lang) {
+            state.currentLanguage = lang;
+            document.getElementById('currentLang').textContent = lang === 'ko' ? '🇰🇷 한국어' : '🇺🇸 English';
+            
+            document.querySelectorAll('.language-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.target.closest('.language-option').classList.add('selected');
+            
+            document.getElementById('langDropdown').classList.remove('active');
+            updateLanguage();
+        }
+
+        function updateLanguage() {
+            const t = translations[state.currentLanguage];
+            Object.keys(t).forEach(key => {
+                if (key === 'placeholder') {
+                    document.getElementById('endingBalance').placeholder = t[key];
+                } else if (!key.startsWith('alert-')) {
+                    const elements = document.getElementsByClassName(key);
+                    for (let el of elements) {
+                        el.textContent = t[key];
+                    }
+                }
+            });
+            
+            // 동적 텍스트 업데이트
+            const competitionText = state.currentLanguage === 'ko' 
+                ? `9월 챔피언십 • ${state.currentDay}일차/23일`
+                : `September Championship • Day ${state.currentDay}/23`;
+            document.querySelector('.lang-competition').textContent = competitionText;
+        }
+
+        // 디스플레이 업데이트
+        function updateDisplay() {
+            // 달성률 계산
+            const achievementRate = ((state.currentBalance - INITIAL_BALANCE) / (TARGET_BALANCE - INITIAL_BALANCE)) * 100;
+            const achievementRateClamped = Math.max(0, achievementRate);
+            
+            // 프로그레스 바
+            document.getElementById('progressBar').style.width = Math.min(achievementRateClamped, 100) + '%';
+            document.getElementById('progressText').textContent = achievementRateClamped.toFixed(1) + '%';
+            
+            // 메트릭스
+            document.getElementById('currentBalance').textContent = '$' + state.currentBalance.toFixed(0).toLocaleString();
+            document.getElementById('achievementRate').textContent = achievementRateClamped.toFixed(1) + '%';
+            
+            // 수익률
+            const totalReturn = ((state.currentBalance - INITIAL_BALANCE) / INITIAL_BALANCE) * 100;
+            document.getElementById('totalReturn').textContent = (totalReturn >= 0 ? '+' : '') + totalReturn.toFixed(1) + '%';
+            
+            // 잔고 변화
+            const balanceChange = state.currentBalance - INITIAL_BALANCE;
+            document.getElementById('balanceChange').textContent = (balanceChange >= 0 ? '+$' : '-$') + Math.abs(balanceChange).toFixed(0).toLocaleString();
+            
+            // 남은 일수
+            const remainingDays = TOTAL_DAYS - state.currentDay;
+            document.getElementById('daysRemaining').textContent = remainingDays;
+            
+            // 일일 필요 수익률
+            if (remainingDays > 0) {
+                const requiredGrowth = TARGET_BALANCE / state.currentBalance;
+                const dailyRequired = (Math.pow(requiredGrowth, 1/remainingDays) - 1) * 100;
+                document.getElementById('dailyRequired').textContent = dailyRequired.toFixed(1) + '%';
+                document.getElementById('requiredDailyInfo').textContent = dailyRequired.toFixed(1) + '%';
+            }
+            
+            // 예측
+            updatePredictions();
+            
+            // 현재 거래일
+            document.getElementById('currentDay').textContent = state.currentDay;
+            
+            // 언어별 동적 텍스트
+            updateLanguage();
+        }
+
+        function updatePredictions() {
+            if (state.currentDay > 0) {
+                const avgDailyReturn = Math.pow((state.currentBalance / INITIAL_BALANCE), 1/state.currentDay) - 1;
+                const remainingDays = TOTAL_DAYS - state.currentDay;
+                
+                if (remainingDays > 0) {
+                    const projectedFinal = state.currentBalance * Math.pow(1 + avgDailyReturn, remainingDays);
+                    const projectedReturn = ((projectedFinal - INITIAL_BALANCE) / INITIAL_BALANCE) * 100;
+                    
+                    document.getElementById('currentPaceResult').textContent = 
+                        projectedReturn.toFixed(0).toLocaleString() + '%';
+                }
+            }
+        }
+
+        function updateDailyPerformance() {
+            const endingBalance = parseFloat(document.getElementById('endingBalance').value);
+            
+            if (isNaN(endingBalance) || endingBalance <= 0) {
+                alert(translations[state.currentLanguage]['alert-invalid']);
+                return;
+            }
+            
+            state.currentBalance = endingBalance;
+            
+            const dailyPL = state.currentBalance - state.dailyStartBalance;
+            const dailyReturn = (dailyPL / state.dailyStartBalance) * 100;
+            
+            // 일일 성과 표시
+            document.getElementById('startBalance').textContent = '$' + state.dailyStartBalance.toFixed(0).toLocaleString();
+            document.getElementById('endBalance').textContent = '$' + state.currentBalance.toFixed(0).toLocaleString();
+            
+            const plElement = document.getElementById('dailyPL');
+            plElement.textContent = (dailyPL >= 0 ? '+$' : '-$') + Math.abs(dailyPL).toFixed(0).toLocaleString();
+            plElement.style.color = dailyPL >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+            
+            const returnElement = document.getElementById('dailyReturn');
+            returnElement.textContent = (dailyReturn >= 0 ? '+' : '') + dailyReturn.toFixed(1) + '%';
+            returnElement.style.color = dailyReturn >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+            
+            // 연승 체크
+            if (dailyPL >= 0) {
+                state.winStreak++;
+            } else {
+                state.winStreak = 0;
+            }
+            
+            // 배지 체크
+            checkBadges(dailyReturn);
+            
+            // 디스플레이 업데이트
+            updateDisplay();
+            
+            // 애니메이션
+            document.querySelectorAll('.metric-card').forEach(card => {
+                card.classList.add('fade-in');
+                setTimeout(() => card.classList.remove('fade-in'), 300);
+            });
+        }
+
+        function checkBadges(dailyReturn) {
+            const totalReturn = ((state.currentBalance - INITIAL_BALANCE) / INITIAL_BALANCE) * 100;
+            
+            if (totalReturn >= 100 && !state.badges.first100) {
+                state.badges.first100 = true;
+                unlockBadge('first100');
+            }
+            
+            if (state.winStreak >= 5 && !state.badges.fiveWinStreak) {
+                state.badges.fiveWinStreak = true;
+                unlockBadge('fiveWinStreak');
+            }
+            
+            if (dailyReturn >= 30 && !state.badges.daily30) {
+                state.badges.daily30 = true;
+                unlockBadge('daily30');
+            }
+            
+            if (state.currentBalance >= TARGET_BALANCE && !state.badges.targetAchieved) {
+                state.badges.targetAchieved = true;
+                unlockBadge('targetAchieved');
+            }
+        }
+
+        function unlockBadge(achievement) {
+            const badge = document.querySelector(`[data-achievement="${achievement}"]`);
+            if (badge) {
+                badge.classList.add('unlocked');
+                badge.classList.add('fade-in');
+            }
+        }
+
+        function nextDay() {
+            if (state.currentDay >= TOTAL_DAYS) {
+                alert(translations[state.currentLanguage]['alert-ended']);
+                return;
+            }
+            
+            state.currentDay++;
+            state.dailyStartBalance = state.currentBalance;
+            
+            document.getElementById('endingBalance').value = '';
+            
+            // 일일 성과 초기화
+            document.getElementById('startBalance').textContent = '$' + state.dailyStartBalance.toFixed(0).toLocaleString();
+            document.getElementById('endBalance').textContent = '$' + state.dailyStartBalance.toFixed(0).toLocaleString();
+            document.getElementById('dailyPL').textContent = '$0';
+            document.getElementById('dailyPL').style.color = 'var(--text-secondary)';
+            document.getElementById('dailyReturn').textContent = '0.0%';
+            document.getElementById('dailyReturn').style.color = 'var(--text-primary)';
+            
+            updateDisplay();
+        }
+
+        function resetAll() {
+            if (!confirm(translations[state.currentLanguage]['alert-reset'])) {
+                return;
+            }
+            
+            state.currentBalance = INITIAL_BALANCE;
+            state.currentDay = 1;
+            state.dailyStartBalance = INITIAL_BALANCE;
+            state.winStreak = 0;
+            state.badges = {
+                first100: false,
+                fiveWinStreak: false,
+                daily30: false,
+                targetAchieved: false
+            };
+            
+            document.querySelectorAll('.badge').forEach(badge => {
+                badge.classList.remove('unlocked');
+            });
+            
+            document.getElementById('endingBalance').value = '';
+            
+            // 일일 성과 초기화
+            document.getElementById('startBalance').textContent = '$' + INITIAL_BALANCE.toFixed(0).toLocaleString();
+            document.getElementById('endBalance').textContent = '$' + INITIAL_BALANCE.toFixed(0).toLocaleString();
+            document.getElementById('dailyPL').textContent = '$0';
+            document.getElementById('dailyPL').style.color = 'var(--text-secondary)';
+            document.getElementById('dailyReturn').textContent = '0.0%';
+            document.getElementById('dailyReturn').style.color = 'var(--text-primary)';
+            
+            updateDisplay();
+        }
+
+        // 외부 클릭시 드롭다운 닫기
+        document.addEventListener('click', function(event) {
+            const selector = document.querySelector('.language-selector');
+            if (selector && !selector.contains(event.target)) {
+                document.getElementById('langDropdown').classList.remove('active');
+            }
+        });
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDisplay();
+        });
+    </script>
+</body>
+</html>
